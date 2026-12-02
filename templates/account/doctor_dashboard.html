@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Espace Médecin{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-person-badge"></i> Dr. {{ doctor.last_name }} {{ doctor.first_name }}</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ today_appointments.count }}</h3>
+                    <p class="text-muted">Rendez-vous aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ upcoming_appointments.count }}</h3>
+                    <p class="text-muted">Rendez-vous à venir</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'doctor_appointments' %}" class="btn btn-primary btn-lg w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-calendar-check me-2"></i> Tous les RDV
+            </a>
+        </div>
+    </div>
+    
+    <h4 class="mb-3">Rendez-vous d'aujourd'hui</h4>
+    {% for appointment in today_appointments %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <h5 class="card-title">{{ appointment.patient.last_name }} {{ appointment.patient.first_name }}</h5>
+                    <p class="card-text">
+                        <i class="bi bi-clock"></i> {{ appointment.appointment_date|date:"H:i" }} ({{ appointment.duration_minutes }} min)<br>
+                        <i class="bi bi-telephone"></i> {{ appointment.patient.phone }}<br>
+                        <strong>Motif:</strong> {{ appointment.reason|truncatewords:20 }}<br>
+                        <span class="badge bg-{{ appointment.status == 'CONFIRMED' and 'success' or appointment.status == 'PENDING' and 'warning' or 'secondary' }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    {% if appointment.status == 'PENDING' %}
+                        <a href="{% url 'confirm_appointment' appointment.pk %}" class="btn btn-success btn-sm">
+                            <i class="bi bi-check-circle"></i> Confirmer
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'update_appointment' appointment.pk %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Aucun rendez-vous aujourd'hui.</p>
+    {% endfor %}
+    
+    <h4 class="mt-5 mb-3">Prochains rendez-vous</h4>
+    {% for appointment in upcoming_appointments|slice:":5" %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-10">
+                    <strong>{{ appointment.patient.last_name }} {{ appointment.patient.first_name }}</strong> - 
+                    {{ appointment.appointment_date|date:"d/m/Y à H:i" }}
+                    <span class="badge bg-{{ appointment.status == 'CONFIRMED' and 'success' or 'warning' }}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </div>
+                <div class="col-md-2 text-end">
+                    <a href="{% url 'update_appointment' appointment.pk %}" class="btn btn-sm btn-outline-primary">
+                        Voir
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Aucun rendez-vous à venir.</p>
+    {% endfor %}
+</div>
+{% endblock %}

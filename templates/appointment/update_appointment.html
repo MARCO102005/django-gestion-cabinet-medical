@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier le rendez-vous{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="bi bi-pencil"></i> Modifier le rendez-vous</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>Informations du rendez-vous</h5>
+                        <p>
+                            <strong>Patient:</strong> {{ appointment.patient.last_name }} {{ appointment.patient.first_name }}<br>
+                            <strong>Date:</strong> {{ appointment.appointment_date|date:"d/m/Y à H:i" }}<br>
+                            <strong>Durée:</strong> {{ appointment.duration_minutes }} minutes<br>
+                            <strong>Motif:</strong> {{ appointment.reason }}
+                        </p>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.status.label }}</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.prescription.label }}</label>
+                            {{ form.prescription }}
+                            {% if appointment.prescription %}
+                                <div class="mt-2">
+                                    <a href="{{ appointment.prescription.url }}" target="_blank" class="btn btn-sm btn-info">
+                                        <i class="bi bi-file-earmark-pdf"></i> Voir l'ordonnance actuelle
+                                    </a>
+                                </div>
+                            {% endif %}
+                            {% if form.prescription.errors %}
+                                <div class="text-danger small">{{ form.prescription.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Enregistrer les modifications
+                            </button>
+                            <a href="{% url 'doctor_dashboard' %}" class="btn btn-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

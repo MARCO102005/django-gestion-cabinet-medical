@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Nos Médecins{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-people"></i> Nos Médecins</h2>
+    
+    <!-- Filtres et recherche -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher un médecin..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="specialty" class="form-select">
+                        <option value="">Toutes les spécialités</option>
+                        {% for specialty in specialties %}
+                            <option value="{{ specialty.id }}" {% if selected_specialty == specialty.id|stringformat:"s" %}selected{% endif %}>
+                                {{ specialty.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Liste des médecins -->
+    <div class="row">
+        {% for doctor in doctors %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-person-badge text-primary"></i>
+                        Dr. {{ doctor.last_name }} {{ doctor.first_name }}
+                    </h5>
+                    <p class="card-text">
+                        <strong>Spécialités:</strong><br>
+                        {% for specialty in doctor.specialties.all %}
+                            <span class="badge bg-info text-dark">{{ specialty.name }}</span>
+                        {% endfor %}
+                    </p>
+                    <p class="card-text">
+                        <i class="bi bi-telephone"></i> {{ doctor.phone }}<br>
+                        <i class="bi bi-envelope"></i> {{ doctor.email }}
+                    </p>
+                    {% if user.is_authenticated and user.patient %}
+                        <a href="{% url 'book_appointment' %}?doctor={{ doctor.id }}" class="btn btn-primary">
+                            <i class="bi bi-calendar-plus"></i> Prendre RDV
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                Aucun médecin trouvé.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

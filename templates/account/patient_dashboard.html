@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Espace Patient{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-person-circle"></i> Bienvenue, {{ patient.first_name }} {{ patient.last_name }}</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ upcoming_appointments.count }}</h3>
+                    <p class="text-muted">Rendez-vous à venir</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ past_appointments.count }}</h3>
+                    <p class="text-muted">Consultations passées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-calendar-plus me-2"></i> Prendre un RDV
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Rendez-vous à venir</h4>
+            {% for appointment in upcoming_appointments %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Dr. {{ appointment.doctor.last_name }}</h5>
+                    <p class="card-text">
+                        <i class="bi bi-calendar"></i> {{ appointment.appointment_date|date:"d/m/Y à H:i" }}<br>
+                        <i class="bi bi-clock"></i> {{ appointment.duration_minutes }} minutes<br>
+                        <span class="badge bg-{{ appointment.status == 'CONFIRMED' and 'success' or 'warning' }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+                    </p>
+                    {% if appointment.status == 'PENDING' %}
+                        <a href="{% url 'cancel_appointment' appointment.pk %}" class="btn btn-sm btn-danger" 
+                           onclick="return confirm('Êtes-vous sûr de vouloir annuler ce rendez-vous ?');">
+                            Annuler
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">Aucun rendez-vous à venir.</p>
+            {% endfor %}
+        </div>
+        
+        <div class="col-md-6">
+            <h4>Historique</h4>
+            {% for appointment in past_appointments %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Dr. {{ appointment.doctor.last_name }}</h5>
+                    <p class="card-text">
+                        <i class="bi bi-calendar"></i> {{ appointment.appointment_date|date:"d/m/Y à H:i" }}<br>
+                        <span class="badge bg-secondary">{{ appointment.get_status_display }}</span>
+                    </p>
+                    {% if appointment.prescription %}
+                        <a href="{{ appointment.prescription.url }}" target="_blank" class="btn btn-sm btn-info">
+                            <i class="bi bi-file-earmark-pdf"></i> Télécharger l'ordonnance
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">Aucun historique.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

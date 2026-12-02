@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil - Cabinet Médical{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">Bienvenue au Cabinet Médical</h1>
+        <p class="lead mb-5">Prenez rendez-vous en ligne avec nos médecins spécialisés</p>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+            {% if user.is_authenticated %}
+                {% if user.patient %}
+                    <a href="{% url 'book_appointment' %}" class="btn btn-light btn-lg px-5">
+                        <i class="bi bi-calendar-plus"></i> Prendre un rendez-vous
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'register_patient' %}" class="btn btn-light btn-lg px-5">
+                    <i class="bi bi-person-plus"></i> S'inscrire
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-5">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Nos Services</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        <i class="bi bi-calendar-check text-primary" style="font-size: 3rem;"></i>
+                        <h5 class="card-title mt-3">Prise de rendez-vous en ligne</h5>
+                        <p class="card-text">Réservez votre consultation en quelques clics</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        <i class="bi bi-people text-primary" style="font-size: 3rem;"></i>
+                        <h5 class="card-title mt-3">Équipe médicale qualifiée</h5>
+                        <p class="card-text">Des médecins expérimentés à votre service</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        <i class="bi bi-clock-history text-primary" style="font-size: 3rem;"></i>
+                        <h5 class="card-title mt-3">Suivi de vos rendez-vous</h5>
+                        <p class="card-text">Consultez l'historique de vos consultations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Specialties Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Nos Spécialités</h2>
+        <div class="row g-3">
+            {% for specialty in specialties %}
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-heart-pulse text-primary"></i>
+                            {{ specialty.name }}
+                        </h5>
+                        <p class="text-muted">{{ specialty.doctors.count }} médecin(s)</p>
+                        <a href="{% url 'doctors_list' %}?specialty={{ specialty.id }}" class="btn btn-sm btn-outline-primary">
+                            Voir les médecins
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="p-4">
+                    <h2 class="display-4 text-primary">{{ stats.doctors }}</h2>
+                    <p class="text-muted">Médecins</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <h2 class="display-4 text-primary">{{ stats.patients }}</h2>
+                    <p class="text-muted">Patients</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <h2 class="display-4 text-primary">{{ stats.appointments }}</h2>
+                    <p class="text-muted">Rendez-vous</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <h2 class="display-4 text-primary">{{ stats.specialties }}</h2>
+                    <p class="text-muted">Spécialités</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
